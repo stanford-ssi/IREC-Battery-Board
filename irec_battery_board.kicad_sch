@@ -1,0 +1,150 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "19ef3a32-de7c-46ee-a850-2420f6d47f94")
+	(paper "A3")
+	(title_block
+		(title "Battery PCB - AV bay power, arming and camera")
+		(rev "A")
+		(company "Stanford SSI")
+	)
+	(lib_symbols)
+	(text "CAMERA CONTROLLER - signal flow"
+		(exclude_from_sim no)
+		(at 60.96 36.195 0)
+		(effects
+			(font
+				(size 3 3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "3e097f24-9ce1-44c4-bb73-e04fb17acbd5")
+	)
+	(text "GND is a global net on every sheet. Double-click a block to open it."
+		(exclude_from_sim no)
+		(at 60.96 43.815 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "a7480500-bfb4-47c7-b816-f91d198ca453")
+	)
+	(text "Block 4 is electrically isolated from the rest of this board on purpose."
+		(exclude_from_sim no)
+		(at 151.13 212.09 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "acf4d5b3-24c3-477f-a4e5-e9739f41130c")
+	)
+	(sheet
+		(at 64.77 133.35)
+		(size 91.44 57.785)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c")
+		(property "Sheetname" "3S Pack (PigeonVision)"
+			(at 64.77 132.4734 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.6 1.6)
+					(thickness 0.32)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "3S_battery.kicad_sch"
+			(at 64.77 191.7196 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "battery_pcb_30pin"
+				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 60.96 55.88)
+		(size 96.52 49.53)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d30d38cc-20d9-4e05-9f85-c70abea8b778")
+		(property "Sheetname" "4. COTS / SRAD supplies"
+			(at 60.96 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.6 1.6)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sheets/supplies.kicad_sch"
+			(at 60.96 107.95 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "battery_pcb_30pin"
+				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

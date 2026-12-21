@@ -1,0 +1,25 @@
+# --- KiCad: local settings, caches, backups ---
+*.kicad_prl
+fp-info-cache
+*-backups/
+_autosave-*
+*-bak
+*.bak
+*.bck
+*.tmp
+*-cache.lib
+
+# KiCad lock files (open-file markers)
+~*.lck
+*.lck
+
+# Project archives (keep checkpoints on your own machine)
+*.zip
+# If you later commit Gerber ZIPs in fab/, uncomment:
+# !fab/*.zip
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/

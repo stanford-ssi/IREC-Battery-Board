@@ -1,290 +1,168 @@
-# Battery PCB, 30-pin ESP32 version — AV bay power, arming and camera board
+# Battery PCB v2: AV bay recovery cells + 3S Pigeon Vision pack
 
-> **This folder is a copy of [`../BatteryPCB`](../BatteryPCB) made on 11 Oct 2026 for a 30-pin ESP32 DevKit V1**
-> (DOIT layout, ESP-WROOM-32, 2 × 15 pins, rows 25.4 mm apart) instead of the 38-pin ESP32-DevKitC. Only the ESP32
-> sockets and what connects to them changed: J1/J2 are 1×15 with pin 1 exactly where the DevKitC's was, the six used
-> pins (5 V, GND, GPIO34, GPIO17, GPIO16, GPIO2) are re-routed, R7/R8 and C9/C10 moved next to their new pins,
-> and the silk and antenna keep-out follow the new board. Same GPIOs, so the firmware is unchanged.
-> See [`LAYOUT_NOTES.md`](LAYOUT_NOTES.md), "30-pin version".
+The battery board for the SSI IREC AV bay. It holds:
 
-The battery board for the SSI IREC AV bay: it holds the cells for both flight computers
-(each with its own pin-switch arming plug) and a 2S pack that powers an ESP32 and a
-RunCam Split 4 camera on the back. Formerly called CamControl.
+- one 1S cell for each recovery flight computer (COTS TeleMetrum and SRAD Aerolotl), each with its own pin-switch arming plug;
+- a 3S pack that powers the Pigeon Vision carrier.
 
-Open `battery_pcb_30pin.kicad_pro` in KiCad 10. The board is a 5.72 in (145.3 mm) round, 2-layer disc
-for the AV bay, placed and fully routed.
+Open `battery_pcb_30pin.kicad_pro` in KiCad 10. The board is a 5.72 in (145.3 mm) round, 2-layer disc for the AV bay.
 
-**Status (30-pin version, 11 Oct 2026):** ERC 0 errors · DRC 0 violations (warnings included) under the strict rules below, with full schematic parity
-(3 documented exclusions, as on `BatteryPCB`; checked with KiCad 10.0.6, see `battery_pcb_30pin.kicad_dru`) · `tools/layoutA/verify_A.py` ALL PASS (36 checks; its cut-out check now counts the 7 rim
-notches and Koichi's 4 square zip-tie cut-outs). Ready to order: see [Ordering](#ordering).
-[`LAYOUT_NOTES.md`](LAYOUT_NOTES.md) has the history of every layout decision.
+> **Forked from [`Aerolotl_KiCAD/BatteryPCB_30pin`](https://github.com/stanford-ssi/Aerolotl_KiCAD/tree/main/BatteryPCB_30pin)** (11 Oct 2026 version) in December 2026.
+> **Removed:** the 2S camera pack, the ESP32 DevKit sockets, the LMR51430 5 V buck, the RunCam Split 4 harness and its standoffs. Pigeon Vision now records the flight.
+> **Added:** the 3S pack block and reverse-polarity protection on the COTS line.
+> The old Gerbers, BOMs, layout scripts, renders and STEP exports describe the ESP32 board. They stay in the original repo and were deliberately not copied here.
+
+**Status (Dec 2026):** schematic in progress, PCB parts placed but **not routed**. **Not ready to order.** There are no fabrication files in this repo yet; generate them from the current design when layout is finished.
 
 ---
 
 ## What's on it
 
-| Block | Parts |
+| Block | Parts | Path |
+|---|---|---|
+| COTS supply (TeleMetrum) | BT1 18650, SW2, Q1 + R1, J5 | BT1 → SW2 (COTS ARM pin switch) → Q1 reverse-polarity PMOS → J5 XT30 |
+| SRAD supply (Aerolotl) | BT2 18650, SW3, J6 | BT2 → SW3 (SRAD ARM pin switch) → J6 XT30 |
+| 3S pack (Pigeon Vision) | BT3–BT5 21700, F1, J2 | BT3–BT5 in series → F1 7 A fuse → J2 XT60 |
+| 3S balance tap | J1 | JST-XH 4-pin to every cell junction |
+| Test points | TP1–TP3 (3S), TP5–TP8 (1S) | TP1 `3S_P` (before fuse), TP2 `3S_OUT` (after fuse), TP3 `3S_GND`; TP5/TP6 COTS +/−, TP7/TP8 SRAD +/− |
+
+3S pack voltages: 9.0 V empty, 10.8–11.1 V nominal, 12.6 V full. Load: about 27 W average and 45 W peak, so about 2.5 A average and under 5 A peak.
+
+---
+
+## Design decisions worth knowing
+
+### 1. The Pigeon Vision carrier already protects its own input, so the 3S block here is minimal
+
+From the carrier design ([`stanford-ssi/PigeonVision`](https://github.com/stanford-ssi/PigeonVision), `hardware/carrier/`):
+
+| Function | Where it lives |
 |---|---|
-| 2S pack for camera + ESP32 | BT1, BT2 in series → 7.4 V nom / 8.4 V max |
-| Input protection | F1 2 A polyfuse → SW1 (camera power switch plug) → Q1 AO3407A reverse-polarity PMOS (gate to GND, ~0.05 V drop) → D1 SMBJ12A TVS |
-| Buck 8.4 V → 5.0 V | U1 LMR51430 (500 kHz) + L1 6.8 µH + FB divider; input caps C1 100 nF (at U1's pins) + C2, C11 10 µF |
-| Low-battery cut-off | R9 402k / R10 100k on U1's EN: on above 6.2 V, off below 5.4 V at VIN (about 2.7 V per cell), so the 2S pack is never run flat |
-| 30-pin ESP32 DevKit V1 socket | J1, J2 — 2 × 1×15 female headers |
-| Camera harness | J3 — JST GH 5-pin (+5V, GND, RX, TX, VIDEO), on the back |
-| Camera mount | H7–H10 — four M2 × 5 mm SMT standoffs on a 25.5 mm square, on the back |
-| Status LED | R6 + D2 on GPIO2 |
-| Pack voltage telemetry | R4 100k / R5 39k divider + C8 → GPIO34 (`VBAT_SENSE = VIN × 39/139`, ≤ 2.36 V) |
-| Test points | 2 mm through-hole pads, open on both sides. **Right-edge block** (front, between the right rod and the lower zip-tie cut-out, top row / bottom row): TP1 +5V / TP3 GND, TP5 COTS cell + / TP6 COTS cell −, TP7 SRAD cell + / TP8 SRAD cell −. **Lower left** by the camera switch: TP2 VBAT+ (2S pack, before the fuse) / TP4 GND |
-| COTS supply | BT3 → SW2 (COTS pin switch plug) → J5 XT30 to the TeleMetrum |
-| SRAD supply | BT4 → SW3 (SRAD pin switch plug) → J6 XT30 to the Aerolotl |
+| On/off pull-pin switch | Carrier, on its own XT30 (J6) to the LM74502 EN/UVLO pin. Pin in = off, pin pulled = on. |
+| Undervoltage lockout | Carrier: off at 9.69 V (3.23 V/cell), restart at 10.54 V |
+| Reverse polarity, reverse current, overvoltage | Carrier: LM74502 + two back-to-back MOSFETs |
+| TVS clamp | Carrier: SMBJ18CA |
+| **Fuse** | **This board (F1).** The carrier input is unfused. |
 
-Harness connectors are latching Molex Micro-Fit 3.0 for the switch leads (SW1–SW3) and JST GH for the
-camera (J3). The two battery outputs, J5 and J6, are **AMASS XT30** (male XT30UPB-M on the board):
-**pin 1 is minus, pin 2 is plus**, as moulded on the housing and printed beside each one. The cables take an
-XT30U-F female plug. The footprint retains its legacy XT30UPB-F name; order XT30UPB-M (C428721). XT30 holds by friction, so tape or tie the plugs for flight. The male pins are exposed and plus is live when its arming switch closes; keep the mating plug connected or cover the pins when armed.
+So this board does not duplicate the switch, UVLO, reverse-polarity protection or TVS. F1 is the only short-circuit protection between three unprotected cells and the harness, so it sits right at the pack.
 
----
+**F1: Bourns SF-2410FPA700W-2** (LCSC C3166783), 7 A fast-acting, 2410:
 
-## Three design decisions worth knowing
+- Interrupting rating 300 A @ 32 VDC. A shorted 3S pack can source a few hundred amps, so this rating matters more than the current rating.
+- 9.7 mΩ typical, about 0.08 W at 2.8 A.
+- Carries 100 % of rating for at least 4 hours. At 60 °C the derating curve gives about 92 %, roughly 6.4 A. That is well above the ~2.8 A worst-case continuous load.
+- A one-time fuse was chosen over a PTC because a PTC sized for this load runs close to its hold current in a hot bay and could trip in flight.
+- The footprint `battery_pcb:Fuse_Bourns_SF-2410FPA_6125Metric` follows the datasheet's recommended pad layout: 2.8 × 3.15 mm pads, 3.0 mm gap.
 
-### 1. The Split 4 has no GPIO shutter line
+### 2. The COTS line has reverse-polarity protection; the SRAD line does not need it
 
-Its harness is **VCC / GND / Video**. Recording start/stop is done over **UART**
-using the RunCam Device Protocol on the TX/RX pads, not a single logic pin.
+A cell put in its holder backwards is the realistic failure. The TeleMetrum's own series diode only protects its logic. Its charger and pyro outputs sit on the battery terminals, so a reversed cell can damage it or drive current through a connected e-match.
 
-So the schematic wires **UART2** (GPIO17 TX, GPIO16 RX) to the camera through
-series resistors: R7 100 Ω on the ESP32's TX, R8 1 kΩ on the camera's TX (so a 5 V camera
-output can't push more than about 1 mA into GPIO16). UART0 is left free so you can still
-program and debug over USB. On the original DOIT DevKit V1 design, VIN is fed from USB through an SS14 Schottky, so
-USB and this board's 5 V can be connected at the same time. Clones vary: until you have checked yours (USB only:
-VIN should read about 4.6–4.8 V, one diode drop below USB), switch the camera pack off before plugging USB in.
+- **Q1 DMP2022LSS-13** (LCSC C154919), P-channel, SOIC-8. Drain is on the switch side (`COTS_SW`) and source on J5 (`COTS_OUT`). The body diode points battery → load and blocks a reversed cell.
+- **R1 100 k** pulls the gate to `COTS_BAT−`, so V<sub>GS</sub> ≈ −V<sub>cell</sub> and Q1 is fully on.
+- The DMP2022 is specified at −2.5 V gate drive (22 mΩ), so it stays fully on with a nearly empty cell. This is the same part and circuit as Aerolotl's battery input.
+- The drop at a ~4 A e-match pulse is about 0.09 V.
+- The channel conducts both ways, so the TeleMetrum can still charge the cell over its own USB.
+- **SRAD:** Aerolotl already has this exact circuit on its battery input.
+- **3S:** the carrier's LM74502 covers it.
 
-The camera connects to this board through the 5-pin J3 harness only (no
-button-pad wiring).
+### 3. The three packs' grounds are deliberately isolated
 
-**The camera harness is a straight cable.** The Split 4 has five solder pads, in this order with Side B
-facing you: RX, TX, Video, GND, VCC. J3 is in the same order (pin 5 … pin 1), so each wire goes straight across,
-no crossing (J3's pins 3 and 5 were swapped on 11 Oct 2026 to make this so):
+`COTS_BAT−`, `SRAD_BAT−` and `3S_GND` are separate nets. DTEG §6.9.1 requires completely independent recovery systems, power supplies included. **Do not merge the grounds.**
 
-| J3 pin | Net | Camera pad |
-|---|---|---|
-| 1 | +5V | VCC |
-| 2 | GND | GND |
-| 3 | VIDEO | Video, or leave unconnected (nothing on this board uses it) |
-| 4 | CAM_TX (to ESP32 RX through R8) | TX |
-| 5 | CAM_RX (ESP32 TX through R7) | RX |
-
-Note: the original `BatteryPCB` still has the old order (3 = RX, 5 = Video), so its harness is wired by label.
-
-### 2. Everything runs off one 5 V buck
-
-The camera accepts 5–20 V, so 2S could feed it directly — but RunCam explicitly
-warns to power it from a regulator rather than a raw battery bus.
-
-Feeding the ESP32 8.4 V directly would also be a problem: the devkit's onboard
-AMS1117 would drop 8.4 → 3.3 V and burn about **1.3 W** in a SOT-223. It would
-run very hot.
-
-One LMR51430 at 5 V solves both. The ESP32's regulator then only drops 5 → 3.3 V,
-and the camera gets a clean supply.
-
-Feedback divider: `Vout = 0.6 × (1 + 100k / 13k) = 5.22 V` (5.05–5.39 V worst case over resistor and reference tolerance, so the camera always sees ≥ 5.0 V)
-
-### 3. COTS and SRAD grounds are deliberately isolated
-
-`COTS_BAT-` and `SRAD_BAT-` are **not** tied to `GND`.
-
-DTEG §6.9.1 requires completely independent recovery systems — separate power
-supplies included. Tying the returns together would create a shared failure path
-and defeat that. Each of those two cells is its own island: own cell, own switch,
-own two-wire output.
-
-Do not "clean this up" by merging the grounds.
+Any shared charging input (for example, one USB-C port feeding several chargers) would tie them together permanently. That has to be decided explicitly; see *Open items*.
 
 ---
 
-## Which ESP32
+## Connectors
 
-A **30-pin ESP32 DevKit V1** with the DOIT pinout and a WROOM module (the team's USB-C / CP2102 board is one): 2 × 15 pins,
-rows 1.0 in (25.4 mm) apart, header order EN, VP, VN, D34 … D13, GND, VIN on one side and D23, D22, TX0 … D15, GND, 3V3 on
-the other (antenna at the top). The sockets are wired to that order pin for pin.
-
-- **Check the row spacing before you solder the sockets:** 25.4 mm between the centres of two facing pins. A few narrow
-  clones are 22.9 mm; they won't fit.
-- **Not a WROVER module:** it uses GPIO16/17 for its PSRAM, and this board uses them for the camera UART.
-- **Not the 38-pin ESP32-DevKitC:** that one needs `../BatteryPCB` (2 × 19 sockets).
-- It plugs in from the **back**, components facing away from this board, antenna end toward the top: **EN** and **D23**
-  go at the "ANTENNA END" silkscreen, **VIN** and **3V3** at the USB end (both labelled on the back silk).
-- The board sits inside the area the DevKitC used (51.3 × 28 mm vs 54.3 × 27.9 mm), so nothing new is in its way. Its
-  module doesn't overhang: the antenna ends about 5.4 mm past pin 1, about 1.9 mm further in than the DevKitC's.
-- **Antenna clearance.** Espressif recommends at least 15 mm of clearance in every direction around the module's PCB
-  antenna. The devkit hangs about 13.4 mm under this board, so the back copper has a keep-out (no pour, tracks or vias)
-  15 mm to each side of the antenna and past its end, outlined on the back silk (extended 1.9 mm toward the centre for
-  this board's antenna). Everything on the front, cells and pin-switch stack included, is at least 15 mm away through
-  the board. **Use a nylon M3 bolt and nut in H5**: it is the pin-switch stack bolt right over the antenna.
-  [Espressif: positioning a module on a base board](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/pcb-layout-design.html#general-principles-of-pcb-layout-for-modules-positioning-a-module-on-a-base-board)
-- The AVBay1 Onshape model already shows a 2 × 15 DevKit, which matches this version.
-
-## ESP32 pin map
-
-| Function | Pin | Net |
-|---|---|---|
-| 5 V in | J1-15 (VIN) | `+5V` |
-| GND | J1-14, J2-14 | `GND` |
-| Camera UART TX | J2-9 (TX2, GPIO17) | `ESP_TX2` → R7 → `CAM_RX` |
-| Camera UART RX | J2-10 (RX2, GPIO16) | `ESP_RX2` → R8 → `CAM_TX` |
-| Status LED | J2-12 (D2, GPIO2) | `LED_GPIO` → R6 → D2 |
-| Pack voltage | J1-4 (D34, GPIO34, ADC1) | `VBAT_SENSE` |
-
-J1 is the devkit's EN … VIN header and J2 its D23 … 3V3 header,
-both counted from the **antenna end**, which faces the top of the board. Same GPIOs as the DevKitC version.
-
-Every unused header pin is broken out to a named net (`L06_IO35`, `R09_IO18`, …)
-so you can see what's free. Those produce 24 `isolated_pin_label` ERC warnings —
-expected and harmless, they're spare breakouts by design.
-
-The 30-pin board doesn't break out GPIO6–11 (the module's SPI flash) or GPIO0. Of the strapping pins it does break out,
-keep GPIO12 (`L12_IO12`) low at boot; GPIO2 (the LED, pulled low through R6/D2) and GPIO15 are fine as wired.
+| Ref | Part | Pinout | Notes |
+|---|---|---|---|
+| J5, J6 | AMASS XT30UPB-M (male), C428721 | pin 1 = −, pin 2 = + | Footprint keeps the legacy `XT30UPB-F` name. The cable takes an XT30U-F. XT30 holds by friction, so tie the plugs for flight. |
+| J2 | AMASS XT60, vertical | pin 1 = −, pin 2 = + | Matches the Pigeon Vision carrier's J1, so the cable is straight-through. **Gender TBD.** |
+| J1 | JST B4B-XH-A, vertical | 1 `3S_GND` (0 V), 2 `3S_C1` (4.2 V), 3 `3S_C2` (8.4 V), 4 `3S_P` (12.6 V) | Balance tap. Confirm the order matches the balance charger before making cables. |
+| SW2, SW3 | Molex Micro-Fit 3.0 2-pin, 0436500215 | contact closed = armed | Leads to the pin switches |
 
 ---
 
-## Camera mounting
+## Net classes
 
-The RunCam Split 4 board (29 × 29 mm, M2 holes on a 25.5 mm square) sits on four Würth
-9774050243R M2 × 5 mm SMT standoffs (H7–H10) on the back of this board, next to its J3 harness.
-Each standoff has a 1.4 mm locating pin on its base that drops into a 3.0 mm hole in the board (Würth's land pattern);
-the pin stays inside the 1.6 mm board, so nothing reaches the battery side. Use M2 screws 4–6 mm long.
-`battery_pcb.pretty/RunCam_Split4_OnStandoffs.kicad_mod` places its 3D outline; it has no pads
-and is excluded from the BOM.
+| Class | Track | Clearance | Nets |
+|---|---|---|---|
+| Power_3S | 2.8 mm | 0.3 mm | `3S_P`, `3S_OUT`, `3S_GND` (5 A on 1 oz copper) |
+| Pyro | 1.0 mm | 0.4 mm | `COTS_BAT±`, `COTS_SW`, `COTS_OUT`, `SRAD_BAT±`, `SRAD_SW` |
+| Power | 1.0 mm | 0.3 mm | `3S_C1`, `3S_C2` (balance taps, low current) |
 
-Source: [RunCam Split 4 manual](https://www.runcam.com/download/split4k/RC_Split_4k_Manual_EN.pdf)
+---
+
+## Assembly
+
+- **JLC assembles the bottom side only.** All SMD parts go on the bottom: Q1, R1, F1.
+- The front is hand-soldered: XT30s, Micro-Fits, and the 18650 holders.
+- The battery holders are not stocked at LCSC. Hand-solder them with a big chisel tip.
+- Passives are 0603 (or 0805), to match the original board.
+
+**Bench checks, before connecting anything:**
+
+1. **3S:** TP1 → TP3 reads 11–12.6 V on a charged pack. About 7–8 V or 3.7–4.2 V means a cell is in backwards. TP1 ≠ TP2 means F1 is open.
+2. **Each 3S cell, through J1:** all three within a few tens of mV of each other.
+3. **1S cells:** measure across their own pairs (TP5/TP6, TP7/TP8). Never measure to `3S_GND`, because the grounds are isolated.
+4. **COTS reverse-polarity check:** with the cell reversed and SW2 closed, J5 pin 2 should read about 0 V.
+
+**Operations:**
+
+- Charge the 3S before every flight. The carrier won't restart below 10.54 V.
+- With its pull-pin in, the carrier still draws about 1.9 mA, so unplug J2 for storage.
+- Use **unprotected** cells. Protection boards can cut power during a pyro event, per the Altus Metrum manual. Pick cylindrical, metal-cased Li-ion (DTEG §6.17).
 
 ---
 
 ## Open items
 
-1. **The ESP32's Bluetooth is a 2.4 GHz transmitter.** DTEG §4.3.5 forbids
-   powering transmitting electronics in the pit area without authorization, and
-   2.4 GHz is not in ESRA's Student Band Plan. SW1 exists partly so you can keep
-   it off until the pad. Declare this radio in your progress reports.
-2. **No SD card module** is on this schematic — you mentioned one for the plate
-   but didn't list it in the brief. Easy to add on SPI (GPIO5/18/19/23).
-3. **Confirm the camera's logic level** before connecting RX/TX: power the camera and
-   measure its TX pad to GND. About 3.3 V: wire it straight on. About 5 V: R8 (1 kΩ)
-   protects the ESP32's input, but the camera may not read the ESP32's 3.3 V TX; add a
-   level shifter then.
+1. **Charging.** The team wants a charging circuit for each pack. Not designed yet. To decide:
+   - onboard charger ICs vs. charge ports for external chargers;
+   - one shared input (merges the grounds) vs. one per pack;
+   - whether the TeleMetrum's built-in charger covers the COTS cell.
 
-Layout-specific items are in [`LAYOUT_NOTES.md`](LAYOUT_NOTES.md).
+   A 3S charger needs cell balancing and a step-up from USB 5 V. J1 already supports an external balance charger.
+2. **21700 holders.** Choose the holder part and footprint for BT3–BT5. Check width and height against the AV-bay stack, the rod washers and the TeleMetrum sled.
+3. **J2 gender:** male (matches J5/J6 and the carrier) or female (shrouded live side).
+4. **Fuses on the 1S lines.** The same 7 A Bourns part would pass the TeleMetrum's ~4 A, ≤ 1 s fire pulse and blow on a short.
+5. **Layout:**
+   - route the PCB;
+   - delete the old `COTS_SW`–J5 track segment where Q1 now sits (it currently shorts `COTS_SW` to `COTS_OUT` in DRC);
+   - refill zones;
+   - DRC clean.
+6. **Fabrication:** generate the Gerbers, BOM, CPL (bottom side) and a board STEP for the Onshape AV-bay model.
 
 ---
 
-## Mechanical dimensions
+## Mechanical dimensions (unchanged from the original board)
 
-Front view (battery side), origin at the board centre, **x right, y up toward the pin-switch stack** (the Onshape frame).
-All in mm unless noted.
+Front view (battery side), origin at the board centre, x right, y up toward the pin-switch stack (the Onshape frame). All dimensions in mm.
 
 | Feature | Size | Position |
 |---|---|---|
-| Board | Ø 145.29 (5.720 in), 1.6 thick FR-4 | centred |
-| Rod holes H1/H2 (3/8 in threaded rod) | Ø 10.32 (13/32 in) | (−60, 0), (60, 0): 120 apart |
+| Board | Ø 145.29 (5.720 in), 1.6 mm FR-4 | centred |
+| Rod holes H1/H2 (3/8 in threaded rod) | Ø 10.32 | (−60, 0), (60, 0) |
 | Rod washer keep-out (no copper, both faces) | Ø 21.2 | around H1/H2 |
-| TeleMetrum sled screw holes H3/H4 (M4) | Ø 4.5 | (−8.7, −50), (8.7, −50): 17.4 apart |
-| Sled screw keep-out (no copper) | Ø 9.6 | around H3/H4 |
+| TeleMetrum sled screw holes H3/H4 (M4) | Ø 4.5 | (−8.7, −50), (8.7, −50) |
+| Sled screw keep-out | Ø 9.6 | around H3/H4 |
 | Pin-switch stack bolt holes H5/H6 (M3) | Ø 3.2 | (18.5, 41.88), (−18.5, 48.88) |
-| Pin-switch stack footprint (silk outline) | 45 wide, from y 36.88 out to the pin faces at 68.88 | x −22.5 … 22.5 |
-| Camera standoffs H7–H10 (back, Würth M2 × 5 mm SMT) | 25.5 square | centre (−35.5, 30): upper left, near the rim |
-| Battery holders BT1–BT4 (Keystone 1042) | 14.9 tall | centres x −36.5, −14.3, 11.1, 36.5; y −2.25 |
-| ESP32 sockets J1/J2 (back, 1×15, 8.5 tall) | columns 25.4 apart | x 23.8 and −1.6; pin 1 at y 35.12, pin 15 at y −0.44 |
-| ESP32 antenna (devkit hangs ~14 mm below) | 18 × 6 | x 2.1 … 20.1, y 34.5 … 40.5; back-copper keep-out 15 mm around |
+| Pin-switch stack footprint | 45 wide, y 36.88 … 68.88 | x −22.5 … 22.5 |
 | Edge cut-outs (W × D, centre angle CCW from +x) | 40 × 14 at 270° (COTS mount); 10 × 6 at 230° and 327°; 12 × 7 at 30°, 120°, 150°, 200° | on the rim |
 
-Connectors (pad centres): J5 XT30 COTS OUT (22.5/27.5, −51.5), J6 XT30 SRAD OUT (37.5/42.5, −51.5), SW1 CAM PWR
-(−30.5/−27.5, −55.1), SW2 COTS ARM (28.3/31.3, 50.4), SW3 SRAD ARM (39.6/42.6, 50.4), J3 camera on the back
-(pins −1.5 … −6.5, −20.45). Test points: block at x 51.5 / 56.5 / 61.5, y −15.5 (top row) / −20.5: TP1 +5V, TP5 COTS +, TP7 SRAD +
-over TP3 GND, TP6 COTS −, TP8 SRAD −; TP2 VBAT+ (−36.5, −49.5), TP4 GND (−40.5, −49.5).
-
-Heights above the board: front: holder 14.9 (the cell sits a little higher), pin-switch stack ~20.4 (two 10 mm
-carriers + 0.4 shim), Micro-Fit 10.2, XT30 about 11. Back: ESP32 socket 8.5, the 30-pin DevKit about 14–16 including its module,
-camera standoffs 5 + the camera, JST GH 4.2.
+The connectors and test points kept from the original board (J5, J6, SW2, SW3, TP5–TP8) are in their original positions. Positions for the new parts will be added after layout.
 
 ## Design rules
 
-Stricter than the fab's minimums, to leave margin (all in `battery_pcb_30pin.kicad_pro`):
-
 | Rule | Value |
 |---|---|
-| Copper clearance | 0.25 mm signals, 0.3 mm power and ground, 0.4 mm for the isolated COTS/SRAD battery nets |
-| Track width (min) | 0.25 mm; pyro paths ≥ 1.0 mm, 2S power ≥ 1.5 mm (checked by `verify_A.py`) |
+| Copper clearance | 0.25 mm signals; 0.3 mm power and ground; 0.4 mm for the isolated COTS/SRAD nets |
+| Track width (min) | 0.25 mm; pyro paths ≥ 1.0 mm; 3S power ≥ 2.8 mm |
 | Copper to board edge | 0.5 mm |
 | Hole clearance / hole to hole | 0.3 mm / 0.5 mm |
-| Via | ≥ 0.6 mm pad, 0.3 mm drill (0.15 mm ring); power vias 0.8 / 0.4 mm |
+| Via | ≥ 0.6 mm pad, 0.3 mm drill; power vias 0.8 / 0.4 mm |
 | Silkscreen | 0.15 mm to other silk and to the edge; text ≥ 0.8 mm |
 
-DRC runs with every check as an error (`tools/drc.sh`).
-
----
-
-## Ordering
-
-Everything to order is in `fab/`:
-
-| File | What it is |
-|---|---|
-| `fab/battery_pcb_30pin_BOM.csv` | Ordering BOM: every soldered part with manufacturer + MPN (paste the MPNs into the DigiKey or Mouser BOM tool), plus the camera standoffs, plug-in modules, cells, cable-side connectors and the PCB. "Order qty" covers 2 boards plus spares. The "LCSC #" column has a checked LCSC part for everything LCSC sells; "Other supplier" covers the rest (battery holders, camera standoffs, ESP32). |
-| `fab/battery_pcb_30pin_JLCPCB_BOM.csv`, `fab/battery_pcb_30pin_JLCPCB_CPL.csv` | Only if JLCPCB assembles it: their BOM (LCSC part numbers) and placement files. Parts on both sides; check rotations in JLC's preview. The battery holders and camera standoffs are not at LCSC, so solder those yourself. |
-| `fab/battery_pcb_30pin_gerbers.zip` | Gerbers + drill files (plated and non-plated separately). Upload as-is to JLCPCB (or any fab): 2 layers, 1.6 mm FR-4, 1 oz copper. |
-| `fab/battery_pcb_30pin_schematic.pdf` | The schematic, for review and for soldering. |
-| `fab/battery_pcb_30pin_kicad_project.zip` | The whole KiCad project in one file, to share: unzip it and open `battery_pcb_30pin.kicad_pro` (KiCad 10). Downloading only `battery_pcb_30pin.kicad_sch` gives a blank schematic, because its six pages live in `sheets/`. |
-
-`cad/battery_pcb_30pin.step` is the board with all parts for CAD.
-`cad/avbay1_board_30pin_and_pin_switch_stack.step` is the board plus the exact pin-switch stack,
-raised 18 mm into the Onshape stack frame; it is what the SSI AVBay1 Onshape document imports.
-
----
-
-## Hand assembly
-
-Everything is hand-solderable (0603 passives, SOT-23-6, one 1.25 mm-pitch JST GH). Use flux, a fine conical tip for the
-small parts and a big chisel tip at ~400 °C for the holder tabs and connector pins. **The order matters**: the ESP32
-socket pins come up on the front in narrow channels between the battery holders, so solder them before the holders.
-
-1. Back, small SMD: U1, the buck caps/resistors, R4/R5/C8, R6/D2, R7/R8, R9/R10, C9/C10/C11, D1, Q1, F1, then L1
-   (hot air helps; its pads run under the body).
-2. Back: J3 (JST GH, fine pitch: tack one mounting tab, then the pins), then the four camera standoffs H7–H10 (steel:
-   drop each pin into its 3 mm hole, then solder paste + hot air, or flux and the big tip around the base; keep them square).
-3. J1/J2 sockets: insert from the back, solder on the front. **Before the holders.** Plug the ESP32 board in while
-   soldering so the two rows stay parallel.
-4. Front through-hole connectors (soldered on the back): SW1–SW3 Micro-Fit, J5/J6 XT30 (XT30 pins need a lot of heat).
-5. Battery holders BT1–BT4 last (big tip, plenty of solder; check the + marks).
-6. Bench test before cells or modules: 7–8 V, ~0.3 A limit into TP2 (+) / TP4 (GND); TP1 should read ~5.0 V against TP3.
-   With cells in: the COTS cell reads across TP5 (+) / TP6 (−) and the SRAD cell across TP7 (+) / TP8 (−), whether or not
-   their pin switches are armed. Those two cells are isolated from GND: always measure each across its own pair, never to TP3/TP4.
-
-## Rebuilding
-
-The layout is generated by scripts so it can be rebuilt after a change. Close KiCad first
-(it rewrites project files when it quits), and use KiCad 10 on macOS (the scripts call its
-bundled Python and `kicad-cli`).
-
-```
-tools/layoutA/build_A.sh /tmp/new.kicad_pcb   # place, route, labels, fields, refill, DRC, verify
-cp /tmp/new.kicad_pcb battery_pcb_30pin.kicad_pcb
-python3 tools/annotate_mpn.py                 # after changing a part: edit PARTS in it first
-python3 tools/make_bom.py                     # rewrites fab/battery_pcb_30pin_BOM.csv
-tools/make_fab.sh                             # BOM, schematic PDF, Gerbers + drills, project zip
-tools/make_step.sh                            # cad/ STEPs (board centred) for Onshape AVBay1
-```
-
-`tools/layoutA/` starts from `seed_user_1224.kicad_pcb`, the hand-placed version, so hand edits
-to `battery_pcb_30pin.kicad_pcb` are lost on the next rebuild: make changes in the scripts instead.
-`tools/kc.py` holds the shared dimensions (disc size, battery and connector offsets). The one-shot
-generators that made the very first versions are archived in `tools/obsolete/`; don't re-run them.
-
-
-## Final order comparison — 11 October 2026
-
-Use `fab/order-package/` for the partial back-side assembly quote: 5 fabricated boards, 2 assembled, 27 placements per assembled board. Upload its Gerber ZIP, `BOM-quote.csv` and `CPL-bottom.csv`. The legacy full `fab/battery_pcb_30pin_JLCPCB_BOM.csv` includes additional hand-fit connectors and is not the partial assembly BOM.
-
-C1 is now C49678, C4/C5 C45783 (22 uF / 25 V), and D2 C84256. The schematic and PCB part fields are synchronized. Q1 remains AO3407A. JLC matched all 18 part types: $33.51 bare boards or $75.10 with two partially assembled, before shipping/tax. See the package README for substitutions and remaining mechanical/placement review limitations, including U1's DDC land-pattern compatibility.
-
-The saved board includes the current square zip-tie cutouts. Previous CAD/renders/project-sharing archives may predate these latest edits; use the current KiCad project and current fabrication ZIP for ordering.
+The layout is now edited by hand in KiCad. The original repo's layout-generation scripts were not carried over: they rebuild the old ESP32 board.
