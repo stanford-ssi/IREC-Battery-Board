@@ -87,7 +87,7 @@
 			)
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94"
 					(page "2")
 				)
@@ -134,7 +134,7 @@
 			)
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94"
 					(page "5")
 				)

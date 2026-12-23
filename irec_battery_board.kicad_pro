@@ -509,11 +509,13 @@
     }
   },
   "libraries": {
-    "pinned_footprint_libs": [],
+    "pinned_footprint_libs": [
+      "battery_pcb"
+    ],
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "battery_pcb_30pin.kicad_pro",
+    "filename": "irec_battery_board.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -819,18 +821,18 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "battery_pcb_30pin.kicad_sch",
-        "name": "battery_pcb_30pin",
+        "filename": "irec_battery_board.kicad_sch",
+        "name": "irec_battery_board",
         "uuid": "19ef3a32-de7c-46ee-a850-2420f6d47f94"
       }
     ],
-    "used_designators": "#FLG1-2,F1,J1-2,Q1,R1,TP1-3",
+    "used_designators": "#FLG1-2,BT6,F1-3,J1-2,Q1-2,R1-2,TP1-3",
     "variants": []
   },
   "sheets": [
     [
       "19ef3a32-de7c-46ee-a850-2420f6d47f94",
-      "battery_pcb_30pin"
+      "irec_battery_board"
     ],
     [
       "c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c",

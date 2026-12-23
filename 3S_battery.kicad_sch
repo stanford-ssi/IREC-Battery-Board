@@ -1420,7 +1420,7 @@
 			(uuid "ee3b6e7a-6e06-4073-8ccc-13427d5a1528")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "F1")
 					(unit 1)
@@ -1499,7 +1499,7 @@
 			(uuid "40382691-ae9f-43cd-b794-ddf846e266a9")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "TP1")
 					(unit 1)
@@ -1578,7 +1578,7 @@
 			(uuid "763512ca-0a13-452d-8030-031e53f38ab6")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "TP2")
 					(unit 1)
@@ -1609,7 +1609,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "18650 - 3S"
+		(property "Value" "21700 - 3S"
 			(at 97.79 101.0284 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1620,7 +1620,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "battery_pcb:BatteryHolder_Keystone_1042_1x18650"
+		(property "Footprint" "battery_pcb:BatteryHolder_MYOUNG_BH-21700-B1BJ001"
 			(at 93.98 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1631,7 +1631,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8590909037343027200-C20606791.pdf?response-content-disposition=attachment%3B%20filename%3DC20606791.pdf%3B%20filename%2A%3DUTF-8%27%27C20606791.pdf&x-oss-date=20261223T134731Z&x-oss-expires=1800&x-oss-security-token=CAISgAN1q6Ft5B2yfSjIi7LNHPTamOp5xKG8e3LhtnRnVPxnuqT%2Fmjz2IHhMdHJsAOodtv0%2FmmhT6PkclqRLcbhpcmfjV%2BZHzLB8qdctzXkD557b16cNrbH4M4H6aXeirtuwDsz9SNTCALjPD3nPii50x5bjaDymRCbLGJaViJlhHLN1Ow6jdmhpCctxLAlvo9NgFxm3D%2Fu2NQPwiWf9FVdhvhEG6Vly8qOi2MaRmFy8yFTx0b0SvJ%2BjYMrmPctoN9JnSdC5mfdzau3a1TJ84gRD0a5wkaVA1zbDs5bfISEIuUzebreLqY03dV4mOvdqIcMe8qigz88fk%2FfIioH6xyxKOexoSCnFTOiiupCcQLPyao9jLu6iayqViY7QaIOTqQohZmkAMwVOasAsI3Ngh4zF97Qt0cVNkXO9gWfLI8DtuMleWiquDUJGv6HD0eS19jklBdzSlusJRAJJUVBflCeKEaRNSAd3WGhEfM2%2BBt4QT30w5N2u00S8OSMIKWNRl6KWD5sagAEfq%2Bk1F%2FIZpmaYrheeKfru%2B%2FJX3DaHIj0%2B%2FBJrMalCD0EKKevXgCM%2FkW1vil1Lz3qYt3ZNTONVtkRZoxDJDUYImTm6Q%2BBpd2OxyQ%2BiJBj67cr2N%2FSVpvysEcp%2BKp7lnRd4IOdexY%2FdmRcQRU5FJYo6yk3Oz8uBAZMHlvYtzIz4fCAA&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=STS.jqxWNnu5XscWyTPRt2XsKUaTx%2F20261223%2Feu-central-1%2Foss%2Faliyun_v4_request&x-oss-signature=fd18f82c30f07e589685b3a3aee5191609690320fff5e1d427a72c87e03f8a83"
 			(at 93.98 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1652,7 +1652,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "MYOUNG"
 			(at 93.98 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1663,7 +1663,7 @@
 				)
 			)
 		)
-		(property "MPN" "1042"
+		(property "LCSC" "C20606791"
 			(at 93.98 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1681,7 +1681,7 @@
 			(uuid "d919eec5-5345-4025-9ed9-9cbda49649cc")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "BT4")
 					(unit 1)
@@ -1759,7 +1759,7 @@
 			(uuid "0b059e01-aa1c-40a5-8817-4e27a7b510f8")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "#FLG01")
 					(unit 1)
@@ -1837,7 +1837,7 @@
 			(uuid "87255e99-20a4-4d61-87e0-fdab9fa28aaa")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "#FLG02")
 					(unit 1)
@@ -1916,7 +1916,7 @@
 			(uuid "c41fc4da-ca72-43b2-a75b-0fdfc0126a12")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "TP3")
 					(unit 1)
@@ -1947,7 +1947,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "18650 - 3S"
+		(property "Value" "21700 - 3S"
 			(at 97.79 114.9984 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1958,7 +1958,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "battery_pcb:BatteryHolder_Keystone_1042_1x18650"
+		(property "Footprint" "battery_pcb:BatteryHolder_MYOUNG_BH-21700-B1BJ001"
 			(at 93.98 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -1969,7 +1969,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8590909037343027200-C20606791.pdf?response-content-disposition=attachment%3B%20filename%3DC20606791.pdf%3B%20filename%2A%3DUTF-8%27%27C20606791.pdf&x-oss-date=20261223T134731Z&x-oss-expires=1800&x-oss-security-token=CAISgAN1q6Ft5B2yfSjIi7LNHPTamOp5xKG8e3LhtnRnVPxnuqT%2Fmjz2IHhMdHJsAOodtv0%2FmmhT6PkclqRLcbhpcmfjV%2BZHzLB8qdctzXkD557b16cNrbH4M4H6aXeirtuwDsz9SNTCALjPD3nPii50x5bjaDymRCbLGJaViJlhHLN1Ow6jdmhpCctxLAlvo9NgFxm3D%2Fu2NQPwiWf9FVdhvhEG6Vly8qOi2MaRmFy8yFTx0b0SvJ%2BjYMrmPctoN9JnSdC5mfdzau3a1TJ84gRD0a5wkaVA1zbDs5bfISEIuUzebreLqY03dV4mOvdqIcMe8qigz88fk%2FfIioH6xyxKOexoSCnFTOiiupCcQLPyao9jLu6iayqViY7QaIOTqQohZmkAMwVOasAsI3Ngh4zF97Qt0cVNkXO9gWfLI8DtuMleWiquDUJGv6HD0eS19jklBdzSlusJRAJJUVBflCeKEaRNSAd3WGhEfM2%2BBt4QT30w5N2u00S8OSMIKWNRl6KWD5sagAEfq%2Bk1F%2FIZpmaYrheeKfru%2B%2FJX3DaHIj0%2B%2FBJrMalCD0EKKevXgCM%2FkW1vil1Lz3qYt3ZNTONVtkRZoxDJDUYImTm6Q%2BBpd2OxyQ%2BiJBj67cr2N%2FSVpvysEcp%2BKp7lnRd4IOdexY%2FdmRcQRU5FJYo6yk3Oz8uBAZMHlvYtzIz4fCAA&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=STS.jqxWNnu5XscWyTPRt2XsKUaTx%2F20261223%2Feu-central-1%2Foss%2Faliyun_v4_request&x-oss-signature=fd18f82c30f07e589685b3a3aee5191609690320fff5e1d427a72c87e03f8a83"
 			(at 93.98 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -1990,7 +1990,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "MYOUNG"
 			(at 93.98 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -2001,7 +2001,7 @@
 				)
 			)
 		)
-		(property "MPN" "1042"
+		(property "LCSC" "C20606791"
 			(at 93.98 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -2019,7 +2019,7 @@
 			(uuid "5ab46037-2e04-46e4-ae56-43c367fb7f15")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "BT3")
 					(unit 1)
@@ -2050,7 +2050,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "18650 - 3S"
+		(property "Value" "21700 - 3S"
 			(at 97.79 87.0584 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2061,7 +2061,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "battery_pcb:BatteryHolder_Keystone_1042_1x18650"
+		(property "Footprint" "battery_pcb:BatteryHolder_MYOUNG_BH-21700-B1BJ001"
 			(at 93.98 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -2072,7 +2072,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8590909037343027200-C20606791.pdf?response-content-disposition=attachment%3B%20filename%3DC20606791.pdf%3B%20filename%2A%3DUTF-8%27%27C20606791.pdf&x-oss-date=20261223T134731Z&x-oss-expires=1800&x-oss-security-token=CAISgAN1q6Ft5B2yfSjIi7LNHPTamOp5xKG8e3LhtnRnVPxnuqT%2Fmjz2IHhMdHJsAOodtv0%2FmmhT6PkclqRLcbhpcmfjV%2BZHzLB8qdctzXkD557b16cNrbH4M4H6aXeirtuwDsz9SNTCALjPD3nPii50x5bjaDymRCbLGJaViJlhHLN1Ow6jdmhpCctxLAlvo9NgFxm3D%2Fu2NQPwiWf9FVdhvhEG6Vly8qOi2MaRmFy8yFTx0b0SvJ%2BjYMrmPctoN9JnSdC5mfdzau3a1TJ84gRD0a5wkaVA1zbDs5bfISEIuUzebreLqY03dV4mOvdqIcMe8qigz88fk%2FfIioH6xyxKOexoSCnFTOiiupCcQLPyao9jLu6iayqViY7QaIOTqQohZmkAMwVOasAsI3Ngh4zF97Qt0cVNkXO9gWfLI8DtuMleWiquDUJGv6HD0eS19jklBdzSlusJRAJJUVBflCeKEaRNSAd3WGhEfM2%2BBt4QT30w5N2u00S8OSMIKWNRl6KWD5sagAEfq%2Bk1F%2FIZpmaYrheeKfru%2B%2FJX3DaHIj0%2B%2FBJrMalCD0EKKevXgCM%2FkW1vil1Lz3qYt3ZNTONVtkRZoxDJDUYImTm6Q%2BBpd2OxyQ%2BiJBj67cr2N%2FSVpvysEcp%2BKp7lnRd4IOdexY%2FdmRcQRU5FJYo6yk3Oz8uBAZMHlvYtzIz4fCAA&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=STS.jqxWNnu5XscWyTPRt2XsKUaTx%2F20261223%2Feu-central-1%2Foss%2Faliyun_v4_request&x-oss-signature=fd18f82c30f07e589685b3a3aee5191609690320fff5e1d427a72c87e03f8a83"
 			(at 93.98 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -2093,7 +2093,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "MYOUNG"
 			(at 93.98 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -2104,7 +2104,7 @@
 				)
 			)
 		)
-		(property "MPN" "1042"
+		(property "LCSC" "C20606791"
 			(at 93.98 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -2122,7 +2122,7 @@
 			(uuid "6be7e520-29b0-428e-8c5f-64df832ddeb5")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "BT5")
 					(unit 1)
@@ -2204,7 +2204,7 @@
 			(uuid "74fcac1c-7562-4771-a937-506a67f006d0")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "J2")
 					(unit 1)
@@ -2303,7 +2303,7 @@
 			(uuid "a1f5abfd-e35b-40b6-b133-3f8ad05f8b53")
 		)
 		(instances
-			(project "battery_pcb_30pin"
+			(project "irec_battery_board"
 				(path "/19ef3a32-de7c-46ee-a850-2420f6d47f94/c3aa3f7a-dd26-4920-a57e-3a2e09bceb6c"
 					(reference "J1")
 					(unit 1)
